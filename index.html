@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Minh Anh Học Tiếng Anh - Cô Giáo Mèo Gemini</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-fredoka {
+            font-family: 'Fredoka', cursive;
+        }
+
+        /* Duolingo 3D Button Style */
+        .btn-3d-green {
+            background-color: #58cc02;
+            box-shadow: 0 5px 0 #46a302;
+            transition: all 0.1s ease;
+        }
+        .btn-3d-green:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #46a302;
+        }
+
+        .btn-3d-blue {
+            background-color: #1cb0f6;
+            box-shadow: 0 5px 0 #1899d6;
+            transition: all 0.1s ease;
+        }
+        .btn-3d-blue:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1899d6;
+        }
+
+        .btn-3d-yellow {
+            background-color: #ffc800;
+            box-shadow: 0 5px 0 #e5b200;
+            transition: all 0.1s ease;
+        }
+        .btn-3d-yellow:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #e5b200;
+        }
+
+        /* Avatar CSS Animations */
+        @keyframes catIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+        @keyframes catTalk {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.05) translateY(-3px); }
+        }
+        @keyframes catDance {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-8deg) translateY(-10px); }
+            75% { transform: scale(1.1) rotate(8deg) translateY(-10px); }
+        }
+        @keyframes mouthSpeak {
+            0%, 100% { d: path('M 42 54 Q 50 57 58 54'); }
+            50% { d: path('M 42 54 Q 50 63 58 54'); }
+        }
+
+        .cat-idle { animation: catIdle 3s ease-in-out infinite; }
+        .cat-talking { animation: catTalk 0.3s ease-in-out infinite; }
+        .cat-dance { animation: catDance 0.5s ease-in-out infinite; }
+        .mouth-anim { animation: mouthSpeak 0.25s infinite; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-amber-50/50 text-slate-800 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-amber-200 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <!-- App Logo & Title -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showRoadmap()">
+                <div class="w-11 h-11 bg-amber-400 rounded-2xl flex items-center justify-center text-white text-2xl shadow-[0_4px_0_#d97706]">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="hidden sm:block">
+                    <h1 class="font-fredoka text-xl font-bold text-amber-600 tracking-wide">Gemini Kids English</h1>
+                    <p class="text-xs font-semibold text-slate-400">Chuẩn Cambridge Quốc Tế</p>
+                </div>
+            </div>
+
+            <!-- Student Badge & Controls -->
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <!-- Stars Counter -->
+                <div class="bg-yellow-100 border-2 border-yellow-300 rounded-2xl px-3 py-1.5 flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-star text-yellow-500 text-lg animate-pulse"></i>
+                    <span id="star-count" class="font-fredoka text-lg font-bold text-yellow-700">0</span>
+                </div>
+
+                <!-- Student Profile Badge -->
+                <button onclick="speakProfileName()" title="Bấm để nghe tên bé"
+                    class="bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 rounded-full px-3.5 py-1.5 flex items-center space-x-2 transition active:scale-95 shadow-sm">
+                    <div class="w-7 h-7 bg-pink-400 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                        <i class="fa-solid fa-child"></i>
+                    </div>
+                    <span class="font-bold text-pink-700 text-sm sm:text-base">Bé: Minh Anh</span>
+                    <i class="fa-solid fa-volume-high text-pink-500 text-xs animate-bounce"></i>
+                </button>
+
+                <!-- Audio Settings Button -->
+                <button onclick="toggleAudioModal()" class="w-10 h-10 bg-slate-100 hover:bg-slate-200 rounded-2xl flex items-center justify-center text-slate-600 border-2 border-slate-200 transition">
+                    <i class="fa-solid fa-sliders text-base"></i>
+                </button>
+
+                <!-- Camera Toggle Button -->
+                <button id="cam-toggle-btn" onclick="toggleCamera()" class="w-10 h-10 bg-indigo-100 hover:bg-indigo-200 text-indigo-600 border-2 border-indigo-300 rounded-2xl flex items-center justify-center transition">
+                    <i class="fa-solid fa-video text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1 flex flex-col md:flex-row gap-6">
+
+        <!-- LEFT SIDEBAR: TEACHER AVATAR & LIVE CAMERA -->
+        <aside class="w-full md:w-80 flex flex-col gap-5 shrink-0">
+            <!-- AI Teacher Card -->
+            <div class="bg-white rounded-3xl p-5 border-4 border-amber-200 shadow-xl flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute top-3 left-3 bg-amber-100 text-amber-700 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-300">
+                    <i class="fa-solid fa-sparkles mr-1"></i>Cô giáo AI
+                </div>
+
+                <!-- Teacher Avatar SVG -->
+                <div class="w-40 h-40 my-2 flex items-center justify-center">
+                    <svg id="cat-avatar" class="w-full h-full cat-idle transition-all duration-300" viewBox="0 0 100 100">
+                        <!-- Ears -->
+                        <polygon points="20,35 10,10 40,22" fill="#f59e0b" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="22,32 15,15 37,23" fill="#fef3c7"/>
+                        <polygon points="80,35 90,10 60,22" fill="#f59e0b" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                        <polygon points="78,32 85,15 63,23" fill="#fef3c7"/>
+                        <!-- Head -->
+                        <ellipse cx="50" cy="50" rx="36" ry="30" fill="#fbbf24" stroke="#d97706" stroke-width="2.5"/>
+                        <!-- Cheeks -->
+                        <ellipse cx="25" cy="55" rx="6" ry="4" fill="#f43f5e" opacity="0.4"/>
+                        <ellipse cx="75" cy="55" rx="6" ry="4" fill="#f43f5e" opacity="0.4"/>
+                        <!-- Eyes -->
+                        <ellipse cx="36" cy="45" rx="5" ry="7" fill="#1e293b"/>
+                        <ellipse cx="64" cy="45" rx="5" ry="7" fill="#1e293b"/>
+                        <circle cx="34" cy="43" r="2" fill="#ffffff"/>
+                        <circle cx="62" cy="43" r="2" fill="#ffffff"/>
+                        <!-- Nose -->
+                        <polygon points="50,50 46,47 54,47" fill="#f43f5e"/>
+                        <!-- Mouth -->
+                        <path id="cat-mouth" d="M 42 54 Q 50 57 58 54" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- Whiskers -->
+                        <line x1="15" y1="48" x2="30" y2="50" stroke="#d97706" stroke-width="2"/>
+                        <line x1="12" y1="56" x2="29" y2="55" stroke="#d97706" stroke-width="2"/>
+                        <line x1="85" y1="48" x2="70" y2="50" stroke="#d97706" stroke-width="2"/>
+                        <line x1="88" y1="56" x2="71" y2="55" stroke="#d97706" stroke-width="2"/>
+                        <!-- Glasses -->
+                        <circle cx="36" cy="45" r="10" fill="none" stroke="#0284c7" stroke-width="2"/>
+                        <circle cx="64" cy="45" r="10" fill="none" stroke="#0284c7" stroke-width="2"/>
+                        <line x1="46" y1="45" x2="54" y2="45" stroke="#0284c7" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <h2 class="font-fredoka text-xl font-bold text-amber-700">Cô Mèo Gemini</h2>
+                <p class="text-xs text-slate-500 font-medium">Hướng dẫn tiếng Anh cho bé</p>
+
+                <!-- Live Speech Dialogue Box -->
+                <div class="mt-4 w-full bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 relative min-h-[70px] flex items-center justify-center">
+                    <p id="teacher-speech-text" class="text-sm font-bold text-amber-900 leading-snug">
+                        Chào bé Minh Anh! Hôm nay chúng ta cùng học Tiếng Anh nhé! 🐱✨
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Camera Preview Card -->
+            <div id="camera-card" class="hidden bg-white rounded-3xl p-4 border-4 border-indigo-200 shadow-xl flex-col items-center">
+                <div class="flex items-center justify-between w-full mb-2">
+                    <span class="text-xs font-bold text-indigo-700 flex items-center">
+                        <i class="fa-solid fa-camera mr-1.5 animate-pulse text-red-500"></i>Camera Học Cùng Bé
+                    </span>
+                    <button onclick="toggleCamera()" class="text-slate-400 hover:text-slate-600 text-sm">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="relative w-full h-44 bg-slate-900 rounded-2xl overflow-hidden border-2 border-indigo-100 flex items-center justify-center">
+                    <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+                    <div id="cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                        <i class="fa-solid fa-video-slash text-2xl mb-1"></i>
+                        <span class="text-xs">Đang mở camera...</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT CONTENT AREA -->
+        <section class="flex-1 bg-white rounded-3xl p-5 sm:p-7 border-4 border-amber-200 shadow-xl flex flex-col">
+
+            <!-- ROADMAP VIEW (Lộ Trình Cambridge) -->
+            <div id="roadmap-view" class="w-full flex-1 flex flex-col">
+                <div class="mb-6 text-center sm:text-left">
+                    <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-slate-800">Lộ Trình Cambridge (5 - 15 Tuổi)</h2>
+                    <p class="text-sm text-slate-500 font-semibold mt-1">Hoàn thành bài kiểm tra cuối mỗi Stage (≥80%) để mở khóa chặng tiếp theo!</p>
+                </div>
+
+                <!-- Stages Grid / List -->
+                <div id="stages-container" class="grid grid-cols-1 gap-4 flex-1">
+                    <!-- Dynamic Stages Rendered via JS -->
+                </div>
+            </div>
+
+            <!-- LESSON PRACTICE VIEW -->
+            <div id="lesson-view" class="hidden w-full flex-1 flex-col">
+                <!-- Lesson Header Navigation -->
+                <div class="flex items-center justify-between pb-4 border-b-2 border-slate-100 mb-5">
+                    <button onclick="showRoadmap()" class="text-slate-500 hover:text-amber-600 font-bold text-sm flex items-center transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i>Quay lại Lộ trình
+                    </button>
+                    <div id="lesson-stage-title" class="font-fredoka text-lg font-bold text-amber-600">
+                        Stage 1: Pre-A1 Starters
+                    </div>
+                </div>
+
+                <!-- Exercise Step Progress Bar -->
+                <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden mb-6 border border-slate-200">
+                    <div id="exercise-progress" class="bg-gradient-to-r from-green-400 to-green-500 h-full w-0 transition-all duration-500 rounded-full"></div>
+                </div>
+
+                <!-- Interactive Card Body -->
+                <div id="exercise-card-container" class="flex-1 flex flex-col items-center justify-center text-center">
+                    <!-- Rendered Dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- QUIZ / TEST OVERLAY VIEW -->
+            <div id="quiz-view" class="hidden w-full flex-1 flex-col justify-between">
+                <div class="flex items-center justify-between pb-3 border-b-2 border-red-100 mb-4">
+                    <span class="bg-red-100 text-red-600 font-bold text-xs px-3 py-1 rounded-full uppercase tracking-wider">
+                        <i class="fa-solid fa-file-signature mr-1"></i>Bài Kiểm Tra Cuối Stage
+                    </span>
+                    <span id="quiz-timer" class="font-fredoka text-amber-600 font-bold text-sm">
+                        <i class="fa-solid fa-clock mr-1"></i>Đạt ≥ 80% để mở khóa
+                    </span>
+                </div>
+
+                <div id="quiz-content" class="flex-1 flex flex-col justify-center items-center py-4">
+                    <!-- Dynamic Quiz Question -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t-2 border-amber-200 py-3 text-center text-xs text-slate-400 font-medium">
+        Bé Minh Anh Học Tiếng Anh Standard Cambridge • Thiết kế cho GitHub Pages
+    </footer>
+
+    <!-- AUDIO & SPEECH CONTROL MODAL -->
+    <div id="audio-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-amber-300 p-6 w-full max-w-md shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-fredoka text-xl font-bold text-amber-700">Cài Đặt Âm Thanh & Giọng Nói</h3>
+                <button onclick="toggleAudioModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Volume Control -->
+                <div>
+                    <div class="flex justify-between text-sm font-bold text-slate-700 mb-2">
+                        <span><i class="fa-solid fa-volume-high text-amber-500 mr-2"></i>Âm Lượng:</span>
+                        <span id="vol-value-text" class="text-amber-600">100%</span>
+                    </div>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1"
+                        oninput="updateAudioSettings()"
+                        class="w-full h-3 bg-amber-100 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                </div>
+
+                <!-- Speech Rate Control -->
+                <div>
+                    <div class="flex justify-between text-sm font-bold text-slate-700 mb-2">
+                        <span><i class="fa-solid fa-gauge-high text-blue-500 mr-2"></i>Tốc Độ Nói Cô Giáo:</span>
+                        <span id="rate-value-text" class="text-blue-600">Chậm vừa (0.8x)</span>
+                    </div>
+                    <input type="range" id="rate-slider" min="0.5" max="1.2" step="0.1" value="0.8"
+                        oninput="updateAudioSettings()"
+                        class="w-full h-3 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-bold mt-1">
+                        <span>Rất Chậm (0.5x)</span>
+                        <span>Chuẩn (1.0x)</span>
+                        <span>Nhanh (1.2x)</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="toggleAudioModal()" class="w-full mt-6 py-3 bg-amber-500 text-white font-bold rounded-2xl shadow-[0_4px_0_#d97706] hover:bg-amber-400 transition">
+                Đồng Ý
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC & ENGINE -->
+    <script>
+        /* ==========================================================================
+           1. CURRICULUM DATA STRUCTURE (CAMBRIDGE STAGES 1 - 5)
+           ========================================================================== */
+        const CURRICULUM_STAGES = [
+            {
+                id: 1,
+                name: "Stage 1: Pre-A1 Starters",
+                ageGroup: "5 - 7 Tuổi",
+                badgeColor: "bg-emerald-500",
+                description: "Chữ cái, Phát âm Phonics, Màu sắc, Động vật, Gia đình",
+                lessons: [
+                    {
+                        id: "s1_l1",
+                        title: "Bài 1: Động Vật Nhỏ (Animals)",
+                        items: [
+                            { word: "Cat", vi: "Con mèo", icon: "🐱", sample: "It is a cat." },
+                            { word: "Dog", vi: "Con chó", icon: "🐶", sample: "The dog is happy." },
+                            { word: "Apple", vi: "Quả táo", icon: "🍎", sample: "An apple a day." },
+                            { word: "Family", vi: "Gia đình", icon: "👨‍👩‍👧‍👦", sample: "I love my family." }
+                        ]
+                    },
+                    {
+                        id: "s1_l2",
+                        title: "Bài 2: Màu Sắc Rực Rỡ (Colors)",
+                        items: [
+                            { word: "Red", vi: "Màu đỏ", icon: "🔴", sample: "Red apple." },
+                            { word: "Blue", vi: "Màu xanh dương", icon: "🔵", sample: "Blue sky." },
+                            { word: "Yellow", vi: "Màu vàng", icon: "🟡", sample: "Yellow sun." }
+                        ]
+                    }
+                ],
+                quiz: [
+                    { question: "Từ 'Cat' có nghĩa là gì?", options: ["Con chó", "Con mèo", "Quả táo"], answer: 1 },
+                    { question: "Đâu là từ tiếng Anh đại diện cho 'Màu đỏ'?", options: ["Red", "Blue", "Yellow"], answer: 0 },
+                    { question: "'Family' có nghĩa là gì?", options: ["Trường học", "Gia đình", "Bạn bè"], answer: 1 }
+                ]
+            },
+            {
+                id: 2,
+                name: "Stage 2: A1 Movers",
+                ageGroup: "8 - 9 Tuổi",
+                badgeColor: "bg-sky-500",
+                description: "Thói quen hàng ngày, Trường học, Thức ăn, Hội thoại đơn giản",
+                lessons: [
+                    {
+                        id: "s2_l1",
+                        title: "Bài 1: Ngày Của Bé (Daily Routine)",
+                        items: [
+                            { word: "School bag", vi: "Cặp sách", icon: "🎒", sample: "I carry my school bag." },
+                            { word: "Breakfast", vi: "Bữa sáng", icon: "🍳", sample: "I eat breakfast." },
+                            { word: "Teacher", vi: "Giáo viên", icon: "👩‍🏫", sample: "She is my teacher." }
+                        ]
+                    }
+                ],
+                quiz: [
+                    { question: "'School bag' là cái gì?", options: ["Bàn học", "Cặp sách", "Hộp bút"], answer: 1 },
+                    { question: "'Breakfast' nghĩa là gì?", options: ["Bữa tối", "Bữa trưa", "Bữa sáng"], answer: 2 }
+                ]
+            },
+            {
+                id: 3,
+                name: "Stage 3: A2 Flyers",
+                ageGroup: "10 - 11 Tuổi",
+                badgeColor: "bg-purple-500",
+                description: "Sở thích, Thì Quá khứ / Tương lai, Truyện ngắn",
+                lessons: [
+                    {
+                        id: "s3_l1",
+                        title: "Bài 1: Sở Thích & Hoạt Động (Hobbies)",
+                        items: [
+                            { word: "Football", vi: "Bóng đá", icon: "⚽", sample: "I play football." },
+                            { word: "Swimming", vi: "Bơi lội", icon: "🏊", sample: "Swimming is fun." },
+                            { word: "Library", vi: "Thư viện", icon: "📚", sample: "Reading at the library." }
+                        ]
+                    }
+                ],
+                quiz: [
+                    { question: "'Football' là môn thể thao nào?", options: ["Bóng rổ", "Bóng đá", "Cầu lông"], answer: 1 },
+                    { question: "'Library' nghĩa là gì?", options: ["Thư viện", "Rạp phim", "Công viên"], answer: 0 }
+                ]
+            },
+            {
+                id: 4,
+                name: "Stage 4: A2 Key for Schools (KET)",
+                ageGroup: "12 - 13 Tuổi",
+                badgeColor: "bg-amber-500",
+                description: "Nền tảng Ngữ pháp, Giao tiếp thực tế hàng ngày",
+                lessons: [
+                    {
+                        id: "s4_l1",
+                        title: "Bài 1: Giao Tiếp & Du Lịch",
+                        items: [
+                            { word: "Adventure", vi: "Chuyến phiêu lưu", icon: "🗺️", sample: "We love adventure." },
+                            { word: "Passport", vi: "Hộ chiếu", icon: "📕", sample: "Show your passport." }
+                        ]
+                    }
+                ],
+                quiz: [
+                    { question: "'Passport' có nghĩa là gì?", options: ["Vé xe", "Hộ chiếu", "Bản đồ"], answer: 1 }
+                ]
+            },
+            {
+                id: 5,
+                name: "Stage 5: B1 Preliminary for Schools (PET)",
+                ageGroup: "14 - 15 Tuổi",
+                badgeColor: "bg-rose-500",
+                description: "Tiếng Anh Học thuật, Biểu đạt ý kiến, Đọc & Nghe chuyên sâu",
+                lessons: [
+                    {
+                        id: "s5_l1",
+                        title: "Bài 1: Tư Duy & Quan Điểm (Opinions)",
+                        items: [
+                            { word: "Environment", vi: "Môi trường", icon: "🌱", sample: "Protect the environment." },
+                            { word: "Technology", vi: "Công nghệ", icon: "💻", sample: "Modern technology." }
+                        ]
+                    }
+                ],
+                quiz: [
+                    { question: "'Environment' có nghĩa là gì?", options: ["Công nghệ", "Môi trường", "Giáo dục"], answer: 1 }
+                ]
+            }
+        ];
+
+        /* ==========================================================================
+           2. STATE MANAGEMENT & STORAGE
+           ========================================================================== */
+        let state = {
+            stars: parseInt(localStorage.getItem('gemini_stars') || '0'),
+            unlockedStages: JSON.parse(localStorage.getItem('gemini_unlocked') || '[1]'),
+            stageScores: JSON.parse(localStorage.getItem('gemini_scores') || '{}'),
+            speechRate: parseFloat(localStorage.getItem('gemini_rate') || '0.8'),
+            speechVolume: parseFloat(localStorage.getItem('gemini_vol') || '1.0'),
+            currentStage: null,
+            currentLesson: null,
+            exerciseIndex: 0,
+            quizScore: 0,
+            quizIndex: 0,
+            isListening: false
+        };
+
+        // Web Speech Recognition Initialization
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+        }
+
+        /* ==========================================================================
+           3. AUDIO & SPEECH SYNTHESIS ENGINE
+           ========================================================================== */
+        function speak(text, lang = 'vi-VN', onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            window.speechSynthesis.cancel(); // Stop current playing speech
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = lang;
+            utter.rate = state.speechRate;
+            utter.volume = state.speechVolume;
+
+            setTeacherState('talking');
+
+            utter.onend = () => {
+                setTeacherState('idle');
+                if (onEndCallback) onEndCallback();
+            };
+
+            utter.onerror = () => {
+                setTeacherState('idle');
+                if (onEndCallback) onEndCallback();
+            };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakProfileName() {
+            speak("Bé Minh Anh", "vi-VN", () => {
+                setTeacherSpeech("Bé Minh Anh cố lên nhé! Hôm nay chúng ta cùng giành thật nhiều sao!");
+            });
+        }
+
+        function setTeacherState(teacherState) {
+            const avatar = document.getElementById('cat-avatar');
+            const mouth = document.getElementById('cat-mouth');
+            if (!avatar) return;
+
+            avatar.classList.remove('cat-idle', 'cat-talking', 'cat-dance');
+            mouth.classList.remove('mouth-anim');
+
+            if (teacherState === 'talking') {
+                avatar.classList.add('cat-talking');
+                mouth.classList.add('mouth-anim');
+            } else if (teacherState === 'dance') {
+                avatar.classList.add('cat-dance');
+            } else {
+                avatar.classList.add('cat-idle');
+            }
+        }
+
+        function setTeacherSpeech(text) {
+            const speechText = document.getElementById('teacher-speech-text');
+            if (speechText) {
+                speechText.innerText = text;
+            }
+        }
+
+        /* ==========================================================================
+           4. ROADMAP RENDERER & PROGRESS PERSISTENCE
+           ========================================================================== */
+        function updateStarDisplay() {
+            document.getElementById('star-count').innerText = state.stars;
+            localStorage.setItem('gemini_stars', state.stars.toString());
+            localStorage.setItem('gemini_unlocked', JSON.stringify(state.unlockedStages));
+            localStorage.setItem('gemini_scores', JSON.stringify(state.stageScores));
+        }
+
+        function renderRoadmap() {
+            const container = document.getElementById('stages-container');
+            container.innerHTML = '';
+
+            CURRICULUM_STAGES.forEach((stage) => {
+                const isUnlocked = state.unlockedStages.includes(stage.id);
+                const lastScore = state.stageScores[stage.id] !== undefined ? state.stageScores[stage.id] : null;
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-3xl border-4 transition-all ${
+                    isUnlocked
+                        ? 'bg-white border-amber-300 shadow-md hover:shadow-lg'
+                        : 'bg-slate-50 border-slate-200 opacity-75'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-14 h-14 rounded-2xl ${stage.badgeColor} flex items-center justify-center text-white font-fredoka text-2xl shadow-[0_4px_0_rgba(0,0,0,0.15)] shrink-0">
+                                ${isUnlocked ? stage.id : '<i class="fa-solid fa-lock"></i>'}
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <h3 class="font-fredoka text-lg sm:text-xl font-bold text-slate-800">${stage.name}</h3>
+                                    <span class="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full">${stage.ageGroup}</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">${stage.description}</p>
+                                ${lastScore !== null ? `
+                                    <div class="mt-2 text-xs font-bold ${lastScore >= 80 ? 'text-green-600' : 'text-amber-600'}">
+                                        <i class="fa-solid fa-trophy mr-1"></i>Điểm bài test gần nhất: ${lastScore}%
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2 sm:self-center">
+                            ${isUnlocked ? `
+                                <button onclick="startStageLesson(${stage.id})" class="btn-3d-green text-white font-bold px-5 py-2.5 rounded-2xl text-sm flex-1 sm:flex-none">
+                                    <i class="fa-solid fa-book-open mr-2"></i>Vào Học
+                                </button>
+                                <button onclick="startStageQuiz(${stage.id})" class="btn-3d-yellow text-slate-800 font-bold px-4 py-2.5 rounded-2xl text-sm flex-1 sm:flex-none">
+                                    <i class="fa-solid fa-file-check mr-1.5"></i>Kiểm Tra
+                                </button>
+                            ` : `
+                                <button disabled class="bg-slate-200 text-slate-400 font-bold px-5 py-2.5 rounded-2xl text-sm cursor-not-allowed w-full">
+                                    <i class="fa-solid fa-lock mr-2"></i>Chưa Mở Khóa
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showRoadmap() {
+            document.getElementById('roadmap-view').classList.remove('hidden');
+            document.getElementById('lesson-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.add('hidden');
+            setTeacherSpeech("Chọn một chặng để cùng học với Cô Mèo nhé bé Minh Anh!");
+            renderRoadmap();
+        }
+
+        /* ==========================================================================
+           5. LESSON PRACTICE INTERACTIVE FLOW
+           ========================================================================== */
+        function startStageLesson(stageId) {
+            const stage = CURRICULUM_STAGES.find(s => s.id === stageId);
+            if (!stage || !stage.lessons.length) return;
+
+            state.currentStage = stage;
+            state.currentLesson = stage.lessons[0];
+            state.exerciseIndex = 0;
+
+            document.getElementById('roadmap-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('lesson-view').classList.remove('hidden');
+            document.getElementById('lesson-stage-title').innerText = stage.name;
+
+            renderExercise();
+        }
+
+        function renderExercise() {
+            const items = state.currentLesson.items;
+            const item = items[state.exerciseIndex];
+            const progressPct = ((state.exerciseIndex + 1) / items.length) * 100;
+
+            document.getElementById('exercise-progress').style.width = `${progressPct}%`;
+
+            const container = document.getElementById('exercise-card-container');
+            container.innerHTML = `
+                <div class="max-w-md w-full bg-amber-50/60 border-2 border-amber-200 rounded-3xl p-6 shadow-sm">
+                    <div class="text-6xl mb-3 animate-bounce">${item.icon}</div>
+                    <h2 class="font-fredoka text-3xl font-bold text-slate-800 tracking-wide">${item.word}</h2>
+                    <p class="text-base text-amber-700 font-bold mt-1">"${item.vi}"</p>
+                    <p class="text-xs text-slate-400 italic mt-2">Ví dụ: ${item.sample}</p>
+
+                    <div class="mt-6 flex flex-col gap-3">
+                        <button onclick="playTargetWord('${item.word}', '${item.vi}')" class="btn-3d-blue text-white font-bold py-3 px-6 rounded-2xl flex items-center justify-center space-x-2 text-base">
+                            <i class="fa-solid fa-volume-high text-lg"></i>
+                            <span>Nghe Cô Phát Âm</span>
+                        </button>
+
+                        <button id="mic-btn" onclick="startVoiceRecognition('${item.word}')" class="btn-3d-yellow text-slate-800 font-bold py-3 px-6 rounded-2xl flex items-center justify-center space-x-2 text-base">
+                            <i id="mic-icon" class="fa-solid fa-microphone text-lg text-rose-600"></i>
+                            <span id="mic-btn-text">Bé Tập Nói (Bấm Mic)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 w-full max-w-md flex justify-between items-center">
+                    <button onclick="prevExercise()" ${state.exerciseIndex === 0 ? 'disabled class="opacity-40 cursor-not-allowed text-slate-400 font-bold"' : 'class="text-slate-600 hover:text-amber-600 font-bold text-sm"'}>
+                        <i class="fa-solid fa-chevron-left mr-1"></i>Từ Trước
+                    </button>
+                    <span class="text-xs font-bold text-slate-400">${state.exerciseIndex + 1} / ${items.length}</span>
+                    <button onclick="nextExercise()" class="btn-3d-green text-white font-bold px-6 py-2.5 rounded-2xl text-sm">
+                        ${state.exerciseIndex === items.length - 1 ? 'Hoàn Thành <i class="fa-solid fa-check ml-1"></i>' : 'Từ Tiếp <i class="fa-solid fa-chevron-right ml-1"></i>'}
+                    </button>
+                </div>
+            `;
+
+            // Speak instruction in Vietnamese first, then Target Word
+            const guideText = `Từ tiếp theo là ${item.word}, nghĩa là ${item.vi}. Bé nghe lại nhé!`;
+            setTeacherSpeech(guideText);
+            speak(guideText, "vi-VN", () => {
+                speak(item.word, "en-US");
+            });
+        }
+
+        function playTargetWord(word, vi) {
+            setTeacherSpeech(`Cô đọc từ "${word}" (${vi}) nhé!`);
+            speak(word, "en-US");
+        }
+
+        function nextExercise() {
+            const items = state.currentLesson.items;
+            if (state.exerciseIndex < items.length - 1) {
+                state.exerciseIndex++;
+                renderExercise();
+            } else {
+                // Completed Lesson
+                state.stars += 5;
+                updateStarDisplay();
+                setTeacherState('dance');
+                speak("Giỏi lắm bé Minh Anh! Bé vừa hoàn thành bài học và thưởng 5 ngôi sao!", "vi-VN", () => {
+                    setTimeout(() => {
+                        setTeacherState('idle');
+                        showRoadmap();
+                    }, 1500);
+                });
+            }
+        }
+
+        function prevExercise() {
+            if (state.exerciseIndex > 0) {
+                state.exerciseIndex--;
+                renderExercise();
+            }
+        }
+
+        /* ==========================================================================
+           6. VOICE INTERACTION & SPEECH RECOGNITION ENGINE
+           ========================================================================== */
+        function startVoiceRecognition(targetWord) {
+            if (!recognition) {
+                alert("Trình duyệt của bạn chưa hỗ trợ nhận diện giọng nói (Web Speech API). Bạn hãy thử dùng Google Chrome nhé!");
+                return;
+            }
+
+            if (state.isListening) return;
+
+            state.isListening = true;
+            const micBtnText = document.getElementById('mic-btn-text');
+            const micIcon = document.getElementById('mic-icon');
+
+            if (micBtnText) micBtnText.innerText = "Đang lắng nghe bé nói...";
+            if (micIcon) micIcon.className = "fa-solid fa-spinner fa-spin text-lg text-rose-600";
+
+            setTeacherSpeech("Cô đang lắng nghe đây, bé hãy đọc to từ tiếng Anh lên nhé! 🎤");
+
+            try {
+                recognition.start();
+            } catch (e) {
+                // If already running
+            }
+
+            recognition.onresult = (event) => {
+                state.isListening = false;
+                if (micBtnText) micBtnText.innerText = "Bé Tập Nói (Bấm Mic)";
+                if (micIcon) micIcon.className = "fa-solid fa-microphone text-lg text-rose-600";
+
+                const transcript = event.results[0][0].transcript.toLowerCase().trim();
+                const target = targetWord.toLowerCase().trim();
+
+                if (transcript.includes(target) || target.includes(transcript)) {
+                    // Correct Pronunciation
+                    state.stars += 2;
+                    updateStarDisplay();
+                    setTeacherState('dance');
+                    const happyText = `Chính xác rồi! Bé phát âm rất chuẩn từ ${targetWord}! Thưởng bé 2 sao ⭐`;
+                    setTeacherSpeech(happyText);
+                    speak("Tuyệt vời! Bé phát âm rất chuẩn!", "vi-VN", () => {
+                        setTimeout(() => setTeacherState('idle'), 1200);
+                    });
+                } else {
+                    // Feedback
+                    const retryText = `Bé nói là "${transcript}". Thử lại lần nữa nhé, bé đọc rõ là "${targetWord}" nhé!`;
+                    setTeacherSpeech(retryText);
+                    speak(`Bé gần nói đúng rồi, bé thử phát âm lại theo cô nhé: ${targetWord}`, "vi-VN", () => {
+                        speak(targetWord, "en-US");
+                    });
+                }
+            };
+
+            recognition.onerror = (event) => {
+                state.isListening = false;
+                if (micBtnText) micBtnText.innerText = "Bé Tập Nói (Bấm Mic)";
+                if (micIcon) micIcon.className = "fa-solid fa-microphone text-lg text-rose-600";
+                setTeacherSpeech("Cô chưa nghe rõ, bé bấm nút mic rồi nói lại cho cô nghe nha!");
+            };
+
+            recognition.onend = () => {
+                state.isListening = false;
+                if (micBtnText) micBtnText.innerText = "Bé Tập Nói (Bấm Mic)";
+                if (micIcon) micIcon.className = "fa-solid fa-microphone text-lg text-rose-600";
+            };
+        }
+
+        /* ==========================================================================
+           7. STAGE END-TEST & PROGRESS UNLOCK ENGINE
+           ========================================================================== */
+        function startStageQuiz(stageId) {
+            const stage = CURRICULUM_STAGES.find(s => s.id === stageId);
+            if (!stage || !stage.quiz.length) return;
+
+            state.currentStage = stage;
+            state.quizIndex = 0;
+            state.quizScore = 0;
+
+            document.getElementById('roadmap-view').classList.add('hidden');
+            document.getElementById('lesson-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const quizList = state.currentStage.quiz;
+            const q = quizList[state.quizIndex];
+
+            const container = document.getElementById('quiz-content');
+            container.innerHTML = `
+                <div class="w-full max-w-lg bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400">Câu hỏi ${state.quizIndex + 1} / ${quizList.length}</span>
+                    <h3 class="font-fredoka text-xl font-bold text-slate-800 mt-2 mb-6">${q.question}</h3>
+
+                    <div class="space-y-3 w-full">
+                        ${q.options.map((opt, idx) => `
+                            <button onclick="handleQuizAnswer(${idx})" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50 font-bold text-slate-700 transition flex items-center justify-between">
+                                <span>${opt}</span>
+                                <i class="fa-regular fa-circle text-slate-300"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            setTeacherSpeech(`Câu ${state.quizIndex + 1}: ${q.question}`);
+            speak(q.question, "vi-VN");
+        }
+
+        function handleQuizAnswer(selectedIndex) {
+            const quizList = state.currentStage.quiz;
+            const q = quizList[state.quizIndex];
+
+            if (selectedIndex === q.answer) {
+                state.quizScore++;
+            }
+
+            if (state.quizIndex < quizList.length - 1) {
+                state.quizIndex++;
+                renderQuizQuestion();
+            } else {
+                // Finish Quiz
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            const quizList = state.currentStage.quiz;
+            const pct = Math.round((state.quizScore / quizList.length) * 100);
+            state.stageScores[state.currentStage.id] = pct;
+
+            const passed = pct >= 80;
+            if (passed) {
+                // Unlock Next Stage
+                const nextStageId = state.currentStage.id + 1;
+                if (nextStageId <= CURRICULUM_STAGES.length && !state.unlockedStages.includes(nextStageId)) {
+                    state.unlockedStages.push(nextStageId);
+                }
+                state.stars += 10;
+                updateStarDisplay();
+                setTeacherState('dance');
+            } else {
+                updateStarDisplay();
+            }
+
+            const container = document.getElementById('quiz-content');
+            container.innerHTML = `
+                <div class="text-center p-6 max-w-md">
+                    <div class="text-6xl mb-4">${passed ? '🎉' : '💪'}</div>
+                    <h3 class="font-fredoka text-2xl font-bold text-slate-800">
+                        ${passed ? 'Chúc Mừng Bé Minh Anh!' : 'Cố Gắng Lần Sau Nhé!'}
+                    </h3>
+                    <p class="text-base font-bold mt-2 ${passed ? 'text-green-600' : 'text-amber-600'}">
+                        Kết quả: ${pct}% (${state.quizScore}/${quizList.length} câu đúng)
+                    </p>
+                    <p class="text-xs text-slate-500 mt-2">
+                        ${passed ? 'Bé đã xuất sắc mở khóa chặng học tiếp theo!' : 'Bé cần đạt từ 80% trở lên để mở khóa chặng tiếp theo nhé.'}
+                    </p>
+                    <button onclick="showRoadmap()" class="btn-3d-green text-white font-bold px-8 py-3 rounded-2xl text-base mt-6">
+                        Quay Về Lộ Trình
+                    </button>
+                </div>
+            `;
+
+            const endSpeech = passed
+                ? `Xuất sắc quá bé Minh Anh ơi! Bé đạt ${pct} phần trăm và đã mở khóa chặng tiếp theo!`
+                : `Bé đạt ${pct} phần trăm. Không sao cả, bé hãy ôn lại bài rồi làm lại nhé!`;
+
+            setTeacherSpeech(endSpeech);
+            speak(endSpeech, "vi-VN", () => {
+                setTimeout(() => setTeacherState('idle'), 1500);
+            });
+        }
+
+        /* ==========================================================================
+           8. WEBCAM LIVE PREVIEW TOGGLE
+           ========================================================================== */
+        let mediaStream = null;
+        async function toggleCamera() {
+            const camCard = document.getElementById('camera-card');
+            const videoEl = document.getElementById('webcam-video');
+            const placeholder = document.getElementById('cam-placeholder');
+            const btn = document.getElementById('cam-toggle-btn');
+
+            if (camCard.classList.contains('hidden')) {
+                // Turn On Camera
+                camCard.classList.remove('hidden');
+                camCard.classList.add('flex');
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    videoEl.srcObject = mediaStream;
+                    placeholder.classList.add('hidden');
+                    btn.className = "w-10 h-10 bg-red-100 hover:bg-red-200 text-red-600 border-2 border-red-300 rounded-2xl flex items-center justify-center transition";
+                } catch (err) {
+                    alert("Không thể truy cập Camera. Bé vui lòng kiểm tra quyền truy cập camera trên trình duyệt nhé!");
+                    camCard.classList.add('hidden');
+                }
+            } else {
+                // Turn Off Camera
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    mediaStream = null;
+                }
+                camCard.classList.add('hidden');
+                camCard.classList.remove('flex');
+                btn.className = "w-10 h-10 bg-indigo-100 hover:bg-indigo-200 text-indigo-600 border-2 border-indigo-300 rounded-2xl flex items-center justify-center transition";
+            }
+        }
+
+        /* ==========================================================================
+           9. AUDIO MODAL CONTROLS
+           ========================================================================== */
+        function toggleAudioModal() {
+            const modal = document.getElementById('audio-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function updateAudioSettings() {
+            const vol = parseFloat(document.getElementById('volume-slider').value);
+            const rate = parseFloat(document.getElementById('rate-slider').value);
+
+            state.speechVolume = vol;
+            state.speechRate = rate;
+
+            localStorage.setItem('gemini_vol', vol.toString());
+            localStorage.setItem('gemini_rate', rate.toString());
+
+            document.getElementById('vol-value-text').innerText = `${Math.round(vol * 100)}%`;
+
+            let rateText = "Chuẩn (1.0x)";
+            if (rate <= 0.6) rateText = "Rất chậm (0.5x)";
+            else if (rate <= 0.8) rateText = "Chậm vừa (0.8x)";
+            else if (rate >= 1.1) rateText = "Nhanh (1.2x)";
+
+            document.getElementById('rate-value-text').innerText = rateText;
+        }
+
+        /* ==========================================================================
+           10. APP INITIALIZATION
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStarDisplay();
+            renderRoadmap();
+            updateAudioSettings();
+
+            // Initial Welcome Speech
+            setTimeout(() => {
+                speak("Chào bé Minh Anh! Cô Mèo Gemini đã sẵn sàng cùng bé học tiếng Anh rồi!", "vi-VN");
+            }, 600);
+        });
+    </script>
+</body>
+</html>
